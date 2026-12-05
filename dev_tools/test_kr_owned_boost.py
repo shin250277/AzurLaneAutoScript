@@ -36,11 +36,11 @@ class OwnedBoostTest(unittest.TestCase):
                    for key in (101013, 42)}
         prepare = method('module/island_handler/recipe.py', 'IslandRecipe', 'prepare_ingredients',
                          ISLAND_RECIPE_AMOUNT_OCR=SimpleNamespace(ocr=lambda image: 1),
-                         DIC_ISLAND_RECIPE=recipes)
+                         DIC_ISLAND_RECIPE=recipes,
+                         get_task_target_items=lambda config: {3000: {'total_need_count': 1}})
         ui = SimpleNamespace(config=SimpleNamespace(SERVER='kr'), device=SimpleNamespace(image=None),
                              get_active_recipe_id=lambda: 101013,
                              production_floor_items=({3000: 2}, {3000: 2}, {3000: 1}),
-                             get_task_target_items=lambda: {3000: {'total_need_count': 1}},
                              get_recipe_ingredient_counters=lambda: [(18, 12, 6)],
                              recipe_ingredient_components=[(2, 10)])
         self.assertEqual(prepare(ui, 101013, 6), (False, 1))

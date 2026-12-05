@@ -41,6 +41,13 @@ class Guard(unittest.TestCase):
                 with self.assertRaises(RuntimeError): fast_forward('git','master',remote)
                 (dst/'a').write_text('local')
                 fast_forward('git',branch,remote)  # already up to date
+                (dst/'c').write_text('ahead')
+                original(['git','add','c'],cwd=str(dst))
+                original(['git','-c','user.name=test','-c','user.email=test@localhost',
+                          'commit','-qm','local ahead'],cwd=str(dst))
+                fast_forward('git',branch,remote)  # unpushed local commit is kept
+                self.assertEqual((dst/'c').read_text(),'ahead')
+                original(['git','pull','-q','--ff-only',str(dst),branch],cwd=str(src))  # publish it
                 (src/'a').write_text('three')
                 original(['git','add','a'],cwd=str(src))
                 original(['git','-c','user.name=test','-c','user.email=test@localhost',

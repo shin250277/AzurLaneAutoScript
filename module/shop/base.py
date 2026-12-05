@@ -238,7 +238,11 @@ class ShopBase(UI):
             bool:
         """
         # Handle shop obstructions
-        if self.appear(GET_SHIP, offset=(20, 20), interval=1):
+        if self.config.SERVER == 'kr':
+            # KR GET_SHIP is a tiny white patch that matches the light shop background
+            if self.ui_handle_kr_ship_card():
+                return True
+        elif self.appear(GET_SHIP, offset=(20, 20), interval=1):
             logger.info(f'Shop obstruct: {GET_SHIP} -> {SHOP_CLICK_SAFE_AREA}')
             self.device.click(SHOP_CLICK_SAFE_AREA)
             return True

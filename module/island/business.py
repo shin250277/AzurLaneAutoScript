@@ -233,8 +233,9 @@ class IslandBusiness(IslandRestaurant):
                     if button is not None:
                         self.device.click(button.crop(BUSINESS_ENTRANCE_AREA))
                     continue
-                if ((self.config.SERVER == 'kr' and self.is_in_island_restaurant())
-                        or self.restaurant_layout_ready()):
+                # KR also waits for the layout: the event panel slides in after the title
+                if ((self.config.SERVER != 'kr' or self.is_in_island_restaurant())
+                        and self.restaurant_layout_ready()):
                     break
             else:
                 if self.config.SERVER == 'kr':

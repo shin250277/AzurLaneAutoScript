@@ -60,12 +60,12 @@ class OwnedProductionTest(unittest.TestCase):
         tree.body = [next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
                           and n.name == 'prepare_ingredients')]
         scope = dict(ISLAND_RECIPE_AMOUNT_OCR=SimpleNamespace(ocr=lambda image: 1),
-                     DIC_ISLAND_RECIPE={42: dict(commission_cost={1: 3}, production_limit=20)})
+                     DIC_ISLAND_RECIPE={42: dict(commission_cost={1: 3}, production_limit=20)},
+                     get_task_target_items=lambda config: {1: {'total_need_count': 3}})
         exec(compile(tree, 'recipe', 'exec'), scope)
         ui = SimpleNamespace(config=SimpleNamespace(SERVER='kr'), device=SimpleNamespace(image=None),
                              get_active_recipe_id=lambda: 42,
                              production_floor_items=({1: 5}, {1: 3}, {1: 4}),
-                             get_task_target_items=lambda: {1: {'total_need_count': 3}},
                              get_recipe_ingredient_counters=lambda: [(30, 3, 27)])
         # No purchase/exchange/navigation methods exist on this test UI.
         self.assertEqual(scope['prepare_ingredients'](ui, 42, 9), (False, 5))

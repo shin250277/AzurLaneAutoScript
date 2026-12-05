@@ -114,8 +114,8 @@ class AzurLaneAutoScript:
                 content=f"<{self.config_name}> ScriptError",
             )
             exit(1)
-        except RequestHumanTakeover:
-            logger.critical('Request human takeover')
+        except RequestHumanTakeover as e:
+            logger.critical(f'Request human takeover: {e}')
             handle_notify(
                 self.config.Error_OnePushConfig,
                 title=f"Alas <{self.config_name}> crashed",

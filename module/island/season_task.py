@@ -294,6 +294,7 @@ class IslandSeasonTask(IslandUI):
                 obtained = bool(TEMPLATE_ISLAND_SEASON_TASK_OBTAINED.match(image))
                 if capture_progress:
                     if task_id is None:
+                        self.device.image_save('./log/kr_island_season_unknown.png')
                         raise RequestHumanTakeover('Unknown KR task in claim audit; no submission')
                     evidence = (counters[index], obtained)
                     old = self._kr_task_progress.get(task_id)

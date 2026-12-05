@@ -12,6 +12,12 @@ def fast_forward(git, branch, repository):
         raise RuntimeError('KR updater: configured repository differs from origin')
     run('fetch', 'origin', 'refs/heads/' + branch)
     target = run('rev-parse', '--verify', 'FETCH_HEAD^{commit}')
+    # Local commits not yet pushed: nothing to pull, keep them
+    try:
+        run('merge-base', '--is-ancestor', target, 'HEAD')
+        return
+    except subprocess.CalledProcessError:
+        pass
     run('merge-base', '--is-ancestor', 'HEAD', target)
     def paths(*args):
         output = subprocess.check_output(

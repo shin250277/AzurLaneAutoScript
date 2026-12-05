@@ -222,6 +222,14 @@ class IslandRestaurant(IslandDock):
         dx = self._restaurant_offset_x
         return (dx - 20, -20, dx + 20, 20)
 
+    @property
+    def _restaurant_start_offset(self):
+        if self.config.SERVER != 'kr':
+            return self._restaurant_offset
+        # KR start button widens when "자동 선택" is hidden; its label moves -121..+28 px
+        dx = self._restaurant_offset_x
+        return (dx - 130, -20, dx + 40, 20)
+
     def receive_revenue(self):
         confirm_timer = Timer(1, count=3)
         for _ in self.loop(timeout=15 if self.config.SERVER == 'kr' else None):
@@ -237,7 +245,7 @@ class IslandRestaurant(IslandDock):
                 continue
             # End
             # The start label is also visible while the button is disabled.
-            if (ISLAND_RESTAURANT_START.match_luma(self.device.image, offset=self._restaurant_offset)
+            if (ISLAND_RESTAURANT_START.match_luma(self.device.image, offset=self._restaurant_start_offset)
                     or self.restaurant_resting()):
                 if confirm_timer.reached():
                     return True
@@ -604,7 +612,7 @@ class IslandRestaurant(IslandDock):
         for _ in self.loop(timeout=15 if self.config.SERVER == 'kr' else None):
             if self.handle_island_additional():
                 continue
-            if self.appear_then_click(ISLAND_RESTAURANT_START, offset=self._restaurant_offset, interval=2):
+            if self.appear_then_click(ISLAND_RESTAURANT_START, offset=self._restaurant_start_offset, interval=2):
                 continue
             if self.restaurant_running():
                 return True

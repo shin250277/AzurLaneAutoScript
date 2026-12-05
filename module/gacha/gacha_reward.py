@@ -326,7 +326,8 @@ class RewardGacha(GachaUI, Retirement):
                     break
                 continue
             if self.config.SERVER == 'kr' and self.appear(
-                    KR_BUILD_GET_SHIP, offset=(3, 3), similarity=0.72):
+                    # Six-ship results raise the same title by ~110px; click follows the offset
+                    KR_BUILD_GET_SHIP, offset=(3, 120), similarity=0.72):
                 self.device.click(KR_BUILD_GET_SHIP)
                 confirm_timer.reset()
                 continue

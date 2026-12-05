@@ -65,7 +65,8 @@ elif server.server == 'tw':
     lang = 'tw'
 else:
     lang = 'cnocr'
-RECIPE_PRODUCT_NAME_OCR = Ocr([], lang=lang, letter=(57, 59, 61), threshold=160, name='product_name_ocr')
+RECIPE_PRODUCT_NAME_LETTER = (57, 59, 61)
+RECIPE_PRODUCT_NAME_OCR = Ocr([], lang=lang, letter=RECIPE_PRODUCT_NAME_LETTER, threshold=160, name='product_name_ocr')
 if server.server == 'kr':
     from module.island_handler.korean_ocr import KoreanIslandNameOcr
     RECIPE_PRODUCT_NAME_OCR = KoreanIslandNameOcr([], name='product_name_ocr_kr')
@@ -407,11 +408,16 @@ class IslandRecipe(IslandExchange, IslandShop):
         next_name_area = area_offset(
             RECIPE_PRODUCT_NAME_AREA, offset=(grid.origin[0], grid.origin[1] + count * RECIPE_DELTA[1])
         )
-        return not self.image_color_count(next_name_area, color=RECIPE_PRODUCT_NAME_OCR.letter,
+        # KR swaps the OCR for one with a white default letter; card titles are always dark
+        return not self.image_color_count(next_name_area, color=RECIPE_PRODUCT_NAME_LETTER,
                                          threshold=30, count=20)
 
     def recipe_at_bottom(self):
         grid = self.recipe_grid
+        if server.server == 'kr' and tuple(grid.grid_shape) == (1, 3) and abs(
+                grid.origin[1] - RECIPE_GRID_BOTTOM_ORIGIN[1] - RECIPE_DELTA[1]) <= 3:
+            # KR drops the header-covered first row, so the bottom page starts one row lower
+            return True
         return (tuple(grid.origin) == RECIPE_GRID_BOTTOM_ORIGIN and tuple(grid.grid_shape) == (1, 4)
                 or self._recipe_list_is_short(grid))
 
@@ -918,7 +924,7 @@ class IslandRecipe(IslandExchange, IslandShop):
                     or ISLAND_RECIPE_AMOUNT_OCR.ocr(self.device.image) != 1):
                 return False, 0
             floors, reserves, buffers = self.production_floor_items
-            tasks = self.get_task_target_items()
+            tasks = get_task_target_items(self.config)
             cost = DIC_ISLAND_RECIPE[recipe_id]['commission_cost']
             protected = {}
             for item in cost:
