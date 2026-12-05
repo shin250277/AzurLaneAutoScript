@@ -1101,6 +1101,8 @@ class IslandRecipe(IslandExchange, IslandShop):
             if isinstance(batch_count, bool) or not isinstance(batch_count, Integral) or batch_count <= 0:
                 return False
             # Do not jump to MAX or issue a blind multi-click sequence on KR.
+            self.kr_recipe_amount_cap = None
+            last, stuck = None, 0
             for _ in self.loop(skip_first=False, timeout=30):
                 if not self.is_in_recipe_menu():
                     return False
@@ -1109,6 +1111,13 @@ class IslandRecipe(IslandExchange, IslandShop):
                     return False
                 if current == batch_count:
                     return True
+                stuck = stuck + 1 if current == last else 0
+                last = current
+                if current < batch_count and stuck >= 3:
+                    # The game caps batches (e.g. worker stamina); report it, never force
+                    self.kr_recipe_amount_cap = current
+                    logger.info(f'KR recipe amount capped at {current} (wanted {batch_count})')
+                    return False
                 button = ISLAND_RECIPE_AMOUNT_PLUS if current < batch_count else ISLAND_RECIPE_AMOUNT_MINUS
                 self.appear_then_click(button, offset=(20, 20), interval=0.3)
             return False
@@ -1137,6 +1146,11 @@ class IslandRecipe(IslandExchange, IslandShop):
             return False
 
     def get_recipe_remain_time(self):
+        if self.config.SERVER == 'kr':
+            # The start button turns from grey to blue a moment after counters settle; read only
+            for _ in self.loop(timeout=2, skip_first=True):
+                if self.match_template_color(ISLAND_RECIPE_TIME_ANCHOR, offset=(100, 20)):
+                    break
         if self.match_template_color(ISLAND_RECIPE_TIME_ANCHOR, offset=(100, 20)):
             ISLAND_RECIPE_TIME.load_offset(ISLAND_RECIPE_TIME_ANCHOR)
             remain_time = Duration(ISLAND_RECIPE_TIME.button, lang='cnocr', name='recipe_remain_time').ocr(self.device.image)
@@ -1182,8 +1196,13 @@ class IslandRecipe(IslandExchange, IslandShop):
             )
             logger.info(f'Can only produce {real_count} batch(es) with current ingredient stock, will try to run with this amount')
         if not self.set_recipe_batch_count(real_count):
-            logger.warning(f'Failed to set recipe batch count to {"max" if real_count == float("inf") else real_count}, cannot run recipe')
-            return None
+            cap = getattr(self, 'kr_recipe_amount_cap', None) if self.config.SERVER == 'kr' else None
+            if cap and 0 < cap < real_count:
+                # Run the game's maximum; final evidence below is checked at this amount
+                real_count = cap
+            else:
+                logger.warning(f'Failed to set recipe batch count to {"max" if real_count == float("inf") else real_count}, cannot run recipe')
+                return None
         remain_time = self.get_recipe_remain_time()
         logger.attr('Recipe_remain_time', remain_time)
         if remain_time is not None:

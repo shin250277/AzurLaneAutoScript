@@ -194,12 +194,17 @@ class KoreanIslandNameOcr(Ocr):
                     if exact_only and not (score > 0.995 and error < 1.0):
                         continue
                     if np.isfinite(score):
+                        exact_error = errors.get(name, np.inf) if scores.get(name, 0) > 0.995 else np.inf
                         if score > scores.get(name, 0):
                             scores[name] = score
                             spans[name] = (point[0], point[0] + template.shape[1])
                             observed = gray[point[1]:point[1] + template.shape[0],
                                             point[0]:point[0] + template.shape[1]]
                             errors[name] = float(np.abs(observed.astype(np.float32) - template).mean())
+                            if score > 0.995:
+                                errors[name] = min(errors[name], exact_error)
+                        elif score > 0.995 and error < errors.get(name, np.inf):
+                            errors[name] = error
             # Multiple observed scroll renderings of the same name are not
             # competing identities; ambiguity is between different products.
             # A one-character template can match a visually similar syllable
