@@ -152,7 +152,7 @@ class GlobeOperation(ActionPointHandler):
 
         return self.appear(ZONE_SWITCH, offset=(5, 5))
 
-    _zone_select_offset = (20, 200)
+    _zone_select_offset = (20, 350)
     @property
     def _zone_select_similarity(self):
         # Korean abyssal/obscure labels share a suffix; 0.75 confused them.

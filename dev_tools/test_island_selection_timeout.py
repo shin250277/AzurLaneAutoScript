@@ -10,8 +10,12 @@ class IslandSelectionTimeoutTest(unittest.TestCase):
         from module.exception import GameStuckError
         ui = SimpleNamespace(loop=Mock(return_value=iter([])), device=Mock(),
                              config=SimpleNamespace(SERVER='kr'))
+        import numpy as np
+        from module.base.button import Button
+        ui.device.image = np.zeros((720, 1280, 3), dtype=np.uint8)
+        card = Button(area=(100, 100, 200, 250), color=(), button=(100, 100, 200, 250), name='CARD')
         with self.assertRaises(GameStuckError):
-            IslandDock.island_dock_select_one(ui, Mock())
+            IslandDock.island_dock_select_one(ui, card)
         self.assertEqual(ui.loop.call_args[1]['timeout'], 8)
         ui.device.image_save.assert_called_once()
 

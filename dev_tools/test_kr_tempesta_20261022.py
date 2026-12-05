@@ -51,7 +51,7 @@ class Tempesta20261022Test(unittest.TestCase):
         data = json.loads(Path('module/config/argument/args.json').read_text(encoding='utf-8'))
         for task in ('Event', 'Event2', 'EventA', 'EventB', 'EventC', 'EventD', 'EventSp'):
             options = data[task]['Campaign']['Event']
-            self.assertEqual(['event_20261022_cn'], options['option_kr'])
+            self.assertEqual(options['option_jp'], options['option_kr'])
             self.assertIn('event_20261022_cn', options['option'])
 
     def test_kr_label_registered(self):

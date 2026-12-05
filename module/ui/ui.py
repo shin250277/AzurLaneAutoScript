@@ -5,7 +5,7 @@ from module.base.decorator import run_once
 from module.base.timer import Timer
 from module.combat.assets import GET_ITEMS_1, GET_ITEMS_2, GET_SHIP, NEW_SHIP
 from module.exception import (GameNotRunningError, GamePageUnknownError,
-                              RequestHumanTakeover)
+                              RequestHumanTakeover, ScriptError)
 from module.exercise.assets import EXERCISE_PREPARATION
 from module.handler.assets import (AUTO_SEARCH_MENU_EXIT, BATTLE_PASS_NEW_SEASON, BATTLE_PASS_NOTICE, GAME_TIPS,
                                    LOGIN_ANNOUNCE, LOGIN_ANNOUNCE_2, LOGIN_CHECK, LOGIN_RETURN_SIGN,
@@ -734,12 +734,13 @@ class UI(InfoHandler):
         """
         Args:
             destination (Page):
-            get_ship:
             offset:
             skip_first_screenshot:
         """
         # Create connection
-        Page.init_connection(destination)
+        if not Page.init_connection(destination):
+            logger.critical(f'No page links to {destination}, check the links in module/ui/page.py')
+            raise ScriptError(f'No page links to {destination}')
         self.interval_clear(list(Page.iter_check_buttons()))
 
         logger.hr(f"UI goto {destination}")
@@ -784,7 +785,9 @@ class UI(InfoHandler):
                 appeared = self.ui_page_appear(page, offset=offset, interval=5)
                 if appeared:
                     self.ui_current = page
-                    island_page_detected = page.is_island() or page.parent.is_island()
+                    # Upstream dropped Page.is_island(); KR still skips ship-card handling on island pages
+                    island_page_detected = page.name.startswith('page_island') \
+                        or page.parent.name.startswith('page_island')
                     logger.info(f'Page switch: {page} -> {page.parent}')
                     button = self._kr_navigation_button(page, page.links[page.parent])
                     self.device.click(button)
@@ -908,7 +911,7 @@ class UI(InfoHandler):
 
     _opsi_reset_fleet_preparation_click = 0
 
-    def ui_page_main_popups(self, get_ship=True):
+    def ui_page_main_popups(self):
         """
         Handle popups appear at page_main, page_reward
         """
@@ -941,7 +944,7 @@ class UI(InfoHandler):
         # GET_SHIP is only a 6x20 white color sample in the inherited assets.
         # On KR it also matches the main-page chat control, so do not use it as
         # a global popup detector until a KR-specific contextual asset exists.
-        if get_ship and server.server != 'kr':
+        if server.server != 'kr':
             if self.appear_then_click(GET_SHIP, offset=(20, 20), interval=5):
                 return True
         if self.appear_then_click(LOGIN_RETURN_SIGN, offset=(30, 30), interval=3):
@@ -1064,9 +1067,6 @@ class UI(InfoHandler):
     def ui_additional(self, get_ship=True):
         """
         Handle all annoying popups during UI switching.
-
-        Args:
-            get_ship:
         """
         if get_ship and self.ui_handle_kr_ship_card():
             return True
@@ -1092,7 +1092,7 @@ class UI(InfoHandler):
             return True
 
         # Popups appear at page_main, page_reward
-        if self.ui_page_main_popups(get_ship=get_ship):
+        if self.ui_page_main_popups():
             return True
 
         # Story
@@ -1130,12 +1130,10 @@ class UI(InfoHandler):
             self.device.click(MEOWFFICER_CHECK)
             return True
         if self.appear_then_click(MEOWFFICER_INFO, offset=(30, 30), interval=3):
-            self.interval_reset(GET_SHIP)
             return True
         if self.appear(MEOWFFICER_BUY, offset=(30, 30), interval=3):
             logger.info(f'UI additional: {MEOWFFICER_BUY} -> {BACK_ARROW}')
             self.device.click(BACK_ARROW)
-            self.interval_reset(GET_SHIP)
             return True
 
         # Campaign preparation
@@ -1280,26 +1278,12 @@ class UI(InfoHandler):
         if self.config.SERVER == 'kr' and button == GOTO_MAIN:
             self.interval_reset(GOTO_MAIN)
             self.interval_reset(KR_META_CHECK)
-        if button == MEOWFFICER_GOTO_DORMMENU:
-            self.interval_reset(GET_SHIP)
-        if button == DORMMENU_GOTO_DORM:
-            self.interval_reset(GET_SHIP)
-        if button == DORMMENU_GOTO_MEOWFFICER:
-            self.interval_reset(GET_SHIP)
-        for switch_button in page_main.links.values():
-            if button == switch_button:
-                self.interval_reset(GET_SHIP)
-        if button in [MAIN_GOTO_REWARD, MAIN_GOTO_REWARD_WHITE]:
-            self.interval_reset(GET_SHIP)
         if button == REWARD_GOTO_TACTICAL:
             self.interval_reset(REWARD_GOTO_TACTICAL_WHITE)
         if button == REWARD_GOTO_TACTICAL_WHITE:
             self.interval_reset(REWARD_GOTO_TACTICAL)
         if button in [MAIN_GOTO_CAMPAIGN, MAIN_GOTO_CAMPAIGN_WHITE]:
-            self.interval_reset(GET_SHIP)
             # Shinano event has the same title as raid
             self.interval_reset(RAID_CHECK)
         if button == SHOP_GOTO_SUPPLY_PACK:
             self.interval_reset(EXCHANGE_CHECK)
-        if button in [RPG_GOTO_STAGE, RPG_GOTO_STORY, RPG_LEAVE_CITY]:
-            self.interval_timer[GET_SHIP.name] = Timer(5).reset()

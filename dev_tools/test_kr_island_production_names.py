@@ -98,8 +98,9 @@ class IslandProductionNamesTest(unittest.TestCase):
         ui = Mock()
         ui.config.SERVER = 'kr'
         ui.loop.return_value = range(1)
+        ui.restaurant_buttons = []
         with self.assertRaises(TaskStopped):
-            detect(ui, 'restaurant')
+            detect(ui, Mock(area=(210, 168, 1203, 329)))
         ui.device.image_save.assert_called_once()
 
     def test_korean_dispatch_stops_before_unvalidated_recipe_ocr(self):

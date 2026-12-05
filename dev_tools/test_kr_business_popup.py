@@ -58,8 +58,12 @@ ui.is_restaurant_resting = Mock(return_value=False)
 ui.restaurant_running = Mock(return_value=True)
 ui.get_remain_time = Mock(return_value=timedelta(minutes=20))
 ui.loop = Mock(side_effect=lambda **kwargs: iter([None]))
+ui.get_restaurant_button = Mock(return_value=Mock())
+ui.restaurant_layout_ready = Mock(return_value=True)
+ui._wait_for_restaurant_list = Mock(return_value=True)
 before = datetime.now()
 with patch('module.island.business.RESTAURANT_IDS', [603]), \\
+     patch.object(IslandBusiness, 'restaurant_buttons', []), \\
      patch('module.island_handler.restaurant.IslandRestaurant.run', return_value=False):
     ui.run()
 target = ui.config.task_delay.call_args[1]['target']

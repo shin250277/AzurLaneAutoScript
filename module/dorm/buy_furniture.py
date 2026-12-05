@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta
 
-from module.combat.assets import GET_SHIP
 from module.dorm.assets import *
 from module.exercise.assets import EXERCISE_PREPARATION
 from module.exception import RequestHumanTakeover
@@ -71,13 +70,13 @@ class BuyFurniture(UI):
             if self.appear(DORM_CHECK, offset=(20, 20), interval=3):
                 waiting_for_theme = self.config.SERVER == 'kr'
                 self.device.click(DORM_FURNITURE_SHOP_ENTER)
-                self.interval_reset([GET_SHIP, EXERCISE_PREPARATION])
+                self.interval_reset(EXERCISE_PREPARATION)
                 continue
 
             if self.appear(DORM_FURNITURE_SHOP_FIRST_SELECTED, offset=(20, 20)) or (
                     self._kr_theme_overview() and self.image_color_count(
                         (280, 519, 316, 526), color=(255, 200, 68), threshold=12, count=180)):
-                self.interval_reset([GET_SHIP, EXERCISE_PREPARATION])
+                self.interval_reset(EXERCISE_PREPARATION)
                 # Enter furniture details page from furniture shop page
                 if self._furniture_button_appear(
                         DORM_FURNITURE_DETAILS_ENTER,
@@ -93,7 +92,7 @@ class BuyFurniture(UI):
             # Re select the first piece of furniture on left side of furniture list below.
             elif self.appear(DORM_FURNITURE_SHOP_FIRST, offset=(20, 20), interval=3):
                 self.device.click(DORM_FURNITURE_SHOP_FIRST)
-                self.interval_reset([GET_SHIP, EXERCISE_PREPARATION])
+                self.interval_reset(EXERCISE_PREPARATION)
                 continue
 
             if not waiting_for_theme and self._furniture_button_appear(
@@ -101,7 +100,7 @@ class BuyFurniture(UI):
                     KR_FURNITURE_DETAILS_QUIT):
                 break
 
-            if self.ui_additional(get_ship=False):
+            if self.ui_additional():
                 self.interval_clear(DORM_CHECK)
                 continue
 

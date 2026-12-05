@@ -29,8 +29,11 @@ class StorageHandler(GlobeOperation, ZoneManager):
             if self.is_in_storage():
                 break
 
-            if self.appear_then_click(STORAGE_ENTER, offset=(200, 5), interval=3):
-                continue
+            if self.is_in_map():
+                self.wait_os_map_buttons()
+                if self.appear_then_click(STORAGE_ENTER, offset=(200, 5), interval=3):
+                    continue
+            # KR port storage entry is outside the map view
             if self.config.SERVER == 'kr' and self.appear_then_click(
                     STORAGE_ENTER_PORT, offset=(20, 5), interval=3):
                 continue

@@ -14,7 +14,8 @@ class IslandCharacterRecoveryTest(unittest.TestCase):
         ui.ui_page_appear.side_effect = [False, True]
         ui._handle_kr_registered_ship.return_value = False
         ui._handle_kr_island_character_back.return_value = True
-        with patch('module.ui.ui.Page.iter_pages', return_value=[]):
+        with patch('module.ui.ui.Page.iter_pages', return_value=[]), \
+                patch('module.ui.ui.Page.init_connection', return_value=True):
             UI.ui_goto(ui, page_research)
         ui._handle_kr_island_character_back.assert_called_once_with()
         ui.ui_additional.assert_not_called()

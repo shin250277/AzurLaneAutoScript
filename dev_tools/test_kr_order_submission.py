@@ -14,6 +14,7 @@ ui.config.SERVER = 'kr'
 ui.loop.return_value = iter(range(8))
 ui.handle_island_additional.return_value = False
 ui.handle_island_order_level_up.return_value = False
+ui.handle_order_cooldown.return_value = False
 ui.match_template_color.side_effect = lambda b, **kw: b == (ISLAND_ORDER_BACKGROUND if ui.device.click.called else ISLAND_ORDER_ACCEPT)
 with patch('module.island.order.Timer') as timer:
     timer.return_value.start.return_value.reached.return_value = True
@@ -41,6 +42,7 @@ ui.config.SERVER = 'kr'
 ui.loop.return_value = iter(range(8))
 ui.handle_island_additional.return_value = False
 ui.handle_island_order_level_up.return_value = False
+ui.handle_order_cooldown.return_value = False
 ui.match_template_color.side_effect = lambda b, **kw: b == ISLAND_ORDER_ACCEPT
 with patch('module.island.order.Timer') as timer:
     timer.return_value.start.return_value.reached.return_value = True
@@ -61,6 +63,7 @@ ui.config.SERVER = 'kr'
 ui.loop.return_value = iter(range(8))
 ui.handle_island_additional.return_value = False
 ui.handle_island_order_level_up.return_value = False
+ui.handle_order_cooldown.return_value = False
 ui.match_template_color.side_effect = lambda b, **kw: b == ISLAND_ORDER_BACKGROUND
 with patch('module.island.order.Timer') as timer:
     timer.return_value.start.return_value.reached.return_value = True
