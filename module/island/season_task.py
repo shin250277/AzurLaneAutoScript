@@ -269,7 +269,19 @@ class IslandSeasonTask(IslandUI):
     def scan_all(self, capture_progress=False):
         if capture_progress:
             self._kr_task_progress = {}
-        ISLAND_SEASON_TASK_SCROLL.set_top(main=self, skip_first_screenshot=False)
+        kr = self.config.SERVER == 'kr'
+        if kr:
+            # set_top/set_bottom stop within 0.05 of the edge; at 0.03 KR hides a card row
+            ISLAND_SEASON_TASK_SCROLL.drag_threshold = 0.01
+        try:
+            ISLAND_SEASON_TASK_SCROLL.set_top(main=self, skip_first_screenshot=False)
+        finally:
+            if kr:
+                del ISLAND_SEASON_TASK_SCROLL.drag_threshold
+        bottom_forced = False
+        if self.config.SERVER == 'kr':
+            # Evidence for the first row when coverage later turns out incomplete
+            self.device.image_save('./log/kr_island_season_first.png')
         logger.hr('scanning season tasks')
         unfinished_tasks = []
         early_stop = False
@@ -277,6 +289,7 @@ class IslandSeasonTask(IslandUI):
         verified_pages = set()
         while 1:
             page_count += 1
+            new_tasks = set()
             if self.config.SERVER == 'kr' and (
                     page_count > 20 or not self.task_names
                     or len(self.task_names) != len(self.season_task_grid.buttons)):
@@ -328,7 +341,22 @@ class IslandSeasonTask(IslandUI):
             if early_stop:
                 logger.info(f'Detect obtained task, early stop scanning')
                 break
-            if ISLAND_SEASON_TASK_SCROLL.at_bottom(main=self):
+            # KR's bar reads bottom (>0.95) before the last row is fully visible;
+            # stop only once a bottom page reveals nothing new (20-page bound kept)
+            if ISLAND_SEASON_TASK_SCROLL.at_bottom(main=self) and not (
+                    self.config.SERVER == 'kr' and new_tasks):
+                if (self.config.SERVER == 'kr' and not bottom_forced
+                        and ISLAND_SEASON_TASK_SCROLL.cal_position(main=self) < 0.99):
+                    # A tiny last swipe can repeat the page at 0.95; land on the true end once
+                    bottom_forced = True
+                    ISLAND_SEASON_TASK_SCROLL.drag_threshold = 0.01
+                    try:
+                        ISLAND_SEASON_TASK_SCROLL.set_bottom(main=self, skip_first_screenshot=False)
+                    finally:
+                        del ISLAND_SEASON_TASK_SCROLL.drag_threshold
+                    del_cached_property(self, 'season_task_grid')
+                    del_cached_property(self, 'task_names')
+                    continue
                 break
             else:
                 # KR reward anchors expose only fully visible rows. The

@@ -1103,9 +1103,14 @@ class IslandRecipe(IslandExchange, IslandShop):
             # Do not jump to MAX or issue a blind multi-click sequence on KR.
             self.kr_recipe_amount_cap = None
             last, stuck = None, 0
+            # Returning from the shop, the recipe page needs a moment before it is readable
+            from module.base.timer import Timer as SettleTimer
+            settle = SettleTimer(3).start()
             for _ in self.loop(skip_first=False, timeout=30):
                 if not self.is_in_recipe_menu():
-                    return False
+                    if settle.reached():
+                        return False
+                    continue
                 current = ISLAND_RECIPE_AMOUNT_OCR.ocr(self.device.image)
                 if isinstance(current, bool) or not isinstance(current, Integral) or current <= 0:
                     return False

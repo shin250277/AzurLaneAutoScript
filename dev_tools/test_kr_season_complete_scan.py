@@ -8,6 +8,7 @@ from dev_tools.test_kr_island_preflight import method
 class SeasonCompleteScanTest(unittest.TestCase):
     def test_obtained_card_does_not_end_kr_scan(self):
         scroll = Mock()
+        scroll.cal_position.return_value = 1.0  # test pages end at the true bottom
         scroll.at_bottom.side_effect = [False, True]
         marker = Mock()
         marker.match.side_effect = [True, False, False, True]
