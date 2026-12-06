@@ -32,6 +32,9 @@ class KoreanRecipeStockDigit(Digit):
         # glyphs (including their inner antialiasing), not the badge background.
         # Never repair a recognized number by dropping or guessing digits.
         image[image > 160] = 255
+        # CTC collapses tight repeated glyphs (observed 118 -> 18, 1311 -> 131);
+        # widening only spaces the glyphs, it never adds or drops a digit.
+        image = cv2.resize(image, None, fx=1.5, fy=1, interpolation=cv2.INTER_CUBIC)
         # Give the recognizer a stable white border without modifying digits.
         # Tight low-height crops can otherwise lose a thin final '1'.
         return np.pad(image, ((4, 4), (4, 4)), mode='constant', constant_values=255)

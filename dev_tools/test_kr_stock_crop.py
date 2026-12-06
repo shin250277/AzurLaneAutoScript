@@ -18,6 +18,12 @@ class StockCropTest(unittest.TestCase):
         ocr = KoreanRecipeStockDigit([], lang='cnocr', letter=(80, 80, 80), threshold=160)
         self.assertEqual(ocr.ocr([frame], direct_ocr=True), [126])
 
+    def test_adjacent_ones_are_not_collapsed(self):
+        # 2026-12-06: the same 118 badge read 118, then 18 on the next capture
+        frame = load_image('dev_tools/fixtures/kr_stock_collapsed_ones.png')
+        ocr = KoreanRecipeStockDigit([], lang='cnocr', letter=(80, 80, 80), threshold=160)
+        self.assertEqual(ocr.ocr([frame], direct_ocr=True), [118])
+
     def test_kr_repeated_final_digit_retains_bottom_context(self):
         frame = load_image('dev_tools/fixtures/kr_stock_repeated_digits.png')
         ocr = KoreanRecipeStockDigit([], lang='cnocr', letter=(80, 80, 80), threshold=160)
