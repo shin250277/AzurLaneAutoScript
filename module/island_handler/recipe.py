@@ -1156,6 +1156,9 @@ class IslandRecipe(IslandExchange, IslandShop):
             for _ in self.loop(timeout=2, skip_first=True):
                 if self.match_template_color(ISLAND_RECIPE_TIME_ANCHOR, offset=(100, 20)):
                     break
+            else:
+                # Evidence: the start control stayed unrecognized with the recipe selected
+                self.device.image_save('./log/kr_island_recipe_time_anchor.png')
         if self.match_template_color(ISLAND_RECIPE_TIME_ANCHOR, offset=(100, 20)):
             ISLAND_RECIPE_TIME.load_offset(ISLAND_RECIPE_TIME_ANCHOR)
             remain_time = Duration(ISLAND_RECIPE_TIME.button, lang='cnocr', name='recipe_remain_time').ocr(self.device.image)
